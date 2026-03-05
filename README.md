@@ -1,90 +1,211 @@
-# Projective Rendering TP
+# Projective Rendering -- Custom CPU Rasterization Pipeline
 
-## About this Project
+## Overview
 
-This project focuses on the fundamentals of projective rendering using a custom rasterization pipeline implemented in C++. The goal is to simulate the inner workings of the traditional OpenGL pipeline, from geometry transformation to pixel-level lighting.
+This project implements a custom CPU-based rasterization pipeline in
+C++.\
+Its goal is to reproduce the fundamental stages of the traditional
+OpenGL rendering pipeline entirely on the CPU.
 
-It manually reproduces core stages of real-time rendering, providing an educational framework to better understand how 3D objects are transformed, lit, and rasterized into 2D images.
+The renderer processes 3D meshes and generates a final 2D image (.ppm) containing the shaded and textured result.
 
-The project includes implementations of:
+The project simulates:
 
-- Line and triangle rasterization
-- Depth buffering (Z-buffer)
-- Per-vertex and per-fragment Phong lighting
-- Texture mapping
-- Camera transformations and perspective projection
+-   Geometry transformations
+-   Perspective projection
+-   Triangle rasterization
+-   Depth buffering (Z-buffer)
+-   Phong lighting (per-vertex and per-fragment)
+-   Texture mapping
 
-By reproducing these techniques entirely on the CPU, it helps demystify what happens behind the scenes in modern GPU-based rendering.
+By rebuilding these mechanisms manually, the project provides a deeper
+understanding of how modern GPU pipelines transform and render 3D
+geometry into 2D images.
 
-English report is available if needed.
-
----
+------------------------------------------------------------------------
 
 ## Features
 
-- **Line Drawing with Color Interpolation**  
-  Implemented using Bresenham's algorithm across all octants with smooth interpolation between vertex colors.
+### Rasterization
 
-- **Triangle Rasterization (Scanline Fill)**  
-  Filling triangles by interpolating pixel attributes (color, depth, texture coordinates) across scanlines.
+-   Bresenham line drawing (all octants)
+-   Color interpolation between vertices
+-   Triangle scanline filling
+-   Attribute interpolation across fragments
 
-- **Z-buffering**  
-  Manages pixel visibility by comparing depth values and updating the framebuffer accordingly.
+### Visibility
 
-- **Phong Illumination Model**  
-  Includes ambient, diffuse, and specular lighting with light position in world space. Illumination is computed at the vertex and optionally at the fragment level.
+-   Z-buffer implementation
+-   Per-pixel depth testing
 
-- **Vertex and Fragment Shading Simulation**  
-  Vertex shader handles model/view/projection transforms and lighting at vertex level. Fragment shader interpolates results across the surface for improved realism.
+### Lighting
 
-- **Perspective Projection**  
-  Transformation of 3D geometry to 2D screen space using custom model-view-projection matrices.
+-   Phong illumination model:
+    -   Ambient
+    -   Diffuse
+    -   Specular
+-   Per-vertex shading
+-   Optional per-fragment shading
 
-- **Texture Mapping**  
-  Triangles can be textured using UV coordinates with proper interpolation in projective space.
+### Transformations
 
-- **Mesh Support**  
-  Includes example meshes like a dinosaur, demonstrating full shading and texturing.
+-   Model / View / Projection matrices
+-   Custom perspective projection
+-   Camera system
 
-- **Optional Fragment Shader Pipeline**  
-  Improved lighting realism by performing Phong calculations at pixel level.
+### Texturing
 
----
+-   UV interpolation
+-   Texture sampling
+-   Projective space correction
 
-## Compilation 
+### Mesh Support
 
-### From the Makefile 
+Includes example meshes demonstrating: - Lighting - Texturing - Depth
+testing
 
-```sh
-cd projet
-make
-./pgm
-```
+------------------------------------------------------------------------
 
-From the CMakeLists.txt
+# Installation Guide (Windows + WSL Recommended)
 
-```sh 
-mkdir build
-cd build
-cmake ..
-make
-cd ../projet
-../build/pgm
-```
+This project was designed for Linux environments.
 
-or
+On Windows, the recommended approach is to use WSL (Windows Subsystem
+for Linux).
 
-```sh 
-cd projet
-mkdir ../build
-cmake .. -B ../build
-make -C ../build
-../build/pgm
-```
+------------------------------------------------------------------------
 
-### From an IDE (VSCode, QtCreator, etc).
+## 1️⃣ Install WSL
+
+Open PowerShell as Administrator:
+
+    wsl --install
+
+Restart your computer.
+
+After reboot: - Ubuntu installs automatically - Create your Linux
+username and password
+
+------------------------------------------------------------------------
+
+## 2️⃣ Install Required Packages
+
+Open Ubuntu terminal and run:
+
+    sudo apt update
+    sudo apt upgrade -y
+    sudo apt install build-essential cmake git
+
+------------------------------------------------------------------------
+
+## 3️⃣ Clone the Repository
+
+Inside your Linux home directory:
+
+    cd ~
+    git clone https://github.com/YOUR_USERNAME/YOUR_REPOSITORY.git
+    cd YOUR_REPOSITORY
+
+If the source files are inside a `projet/` directory:
+
+    cd projet
+
+------------------------------------------------------------------------
+
+# Compilation
+
+## Recommended: CMake
+
+    mkdir build
+    cd build
+    cmake ..
+    make
+
+Run:
+
+    ./pgm "../projet/data/plane.obj"　"../projet/data/plane.ppm"  "image_name.ppm"
+    ./pgm "../projet/data/dino.obj"　"../projet/data/dino.ppm"  "image_name.ppm"
 
 
-The execution directory must be inside projet/
+------------------------------------------------------------------------
 
-That is, the data/ directory must be accessible.
+## Alternative: Using the Makefile
+
+    cd projet
+    make
+    ./pgm "data/plane.obj"　"data/plane.ppm" "image_name.ppm"
+    ./pgm "data/dino.obj"　"data/dino.ppm" "image_name.ppm"
+
+------------------------------------------------------------------------
+
+# Windows File Access (WSL)
+
+Windows files are accessible under:
+
+    /mnt/c/
+
+Example:
+
+    C:\Users\YourName\Documents
+
+becomes:
+
+    /mnt/c/Users/YourName/Documents
+
+Compiling inside `/mnt/c` is slower.
+
+For better performance:
+
+    cp -r /mnt/c/Users/YourName/Documents/Rasterisation ~/
+    cd ~/Rasterisation
+
+------------------------------------------------------------------------
+
+# Clean Build
+
+If something breaks:
+
+    rm -rf build
+    mkdir build
+    cd build
+    cmake ..
+    make
+
+------------------------------------------------------------------------
+
+# Platform Notes
+
+This project uses Linux-specific libraries:
+
+-   execinfo
+-   dlfcn
+
+Native Windows compilation is not recommended. WSL provides a fully
+compatible environment.
+
+------------------------------------------------------------------------
+
+# Execution Directory
+
+The executable must be run from inside the `projet/` directory\
+so that the `data/` folder is accessible.
+
+------------------------------------------------------------------------
+
+# Educational Purpose
+
+This project demonstrates:
+
+-   Manual rendering pipeline reconstruction
+-   CPU-based fragment processing
+-   Mathematical foundations of 3D rendering
+
+------------------------------------------------------------------------
+
+# Summary
+
+1.  Install WSL\
+2.  Install dependencies\
+3.  Clone repository\
+4.  Build with CMake\
+5.  Run executable
