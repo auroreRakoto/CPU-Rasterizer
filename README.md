@@ -1,3 +1,5 @@
+*This project has been created as part of my engineer in computer science degree at CPE Lyon by Aurore Rakotoarivony.*
+
 # Projective Rendering -- Custom CPU Rasterization Pipeline
 
 ## Overview
@@ -66,12 +68,58 @@ testing
 
 ------------------------------------------------------------------------
 
+# How to use
+
+The exact commands for building and running the executable are detailed below.
+
+## Inputs:
+
+- the path of a 3D mesh file (.obj)
+- the path of a texture image (.ppm)
+- the path of the output image to generate
+
+## Output:
+
+- a rendered image in .ppm format
+
+Example Output:
+
+The point of view depends on the initial orientation and position of the `.obj` file. By modifying or rotating the mesh before rendering, different views of the same object can be generated.
+
+<table>
+  <tr>
+    <td align="center">
+      <img width="400" height="250" alt="plane_render" src="https://github.com/user-attachments/assets/03bb12ad-0d09-4ba4-881d-6f54959833eb" />
+      <br />
+      <em>Plane rendering</em>
+    </td>
+    <td width="30"></td>
+    <td align="center">
+      <img width="400" height="250" alt="dino_renderer" src="https://github.com/user-attachments/assets/a731cf7a-6a70-40aa-99c6-7f4743661417" />
+      <br />
+      <em>Dino rendering</em>
+    </td>
+  </tr>
+</table>
+
+------------------------------------------------------------------------
+
 # Installation Guide (Windows + WSL Recommended)
 
 This project was designed for Linux environments.
 
 On Windows, the recommended approach is to use WSL (Windows Subsystem
 for Linux).
+
+------------------------------------------------------------------------
+
+## Summary
+
+1.  Install WSL\
+2.  Install dependencies\
+3.  Clone repository\
+4.  Build with CMake\
+5.  Run executable
 
 ------------------------------------------------------------------------
 
@@ -102,62 +150,39 @@ Open Ubuntu terminal and run:
 
 Inside your Linux home directory:
 
-    cd ~
-    git clone https://github.com/YOUR_USERNAME/YOUR_REPOSITORY.git
-    cd YOUR_REPOSITORY
-
-If the source files are inside a `projet/` directory:
-
-    cd projet
+    git clone https://github.com/auroreRakoto/Rasterisation.git
+    cd Rasterisation
 
 ------------------------------------------------------------------------
 
-# Compilation
+## 4️⃣ Build
 
-## Recommended: CMake
+### Recommended: CMake
 
     mkdir build
     cd build
     cmake ..
     make
 
-Run:
 
-    ./pgm "../projet/data/plane.obj"　"../projet/data/plane.ppm"  "image_name.ppm"
-    ./pgm "../projet/data/dino.obj"　"../projet/data/dino.ppm"  "image_name.ppm"
-
-
-------------------------------------------------------------------------
-
-## Alternative: Using the Makefile
+### Alternative: Using the Makefile
 
     cd projet
     make
-    ./pgm "data/plane.obj"　"data/plane.ppm" "image_name.ppm"
-    ./pgm "data/dino.obj"　"data/dino.ppm" "image_name.ppm"
-
 ------------------------------------------------------------------------
 
-# Windows File Access (WSL)
+## 5️⃣ Run
 
-Windows files are accessible under:
+### CMake:
 
-    /mnt/c/
+    ./pgm "../projet/data/plane.obj"　 "../projet/data/plane.ppm"  "plane_render.ppm"
+    ./pgm "../projet/data/dino.obj"<img width="400" height="250" alt="plane_render" src="https://github.com/user-attachments/assets/02d3f22a-4bd1-4e92-8972-e2a2a79648ec" />
+　"../projet/data/dino.ppm"  "dino_render.ppm"
 
-Example:
+### Makefile:
 
-    C:\Users\YourName\Documents
-
-becomes:
-
-    /mnt/c/Users/YourName/Documents
-
-Compiling inside `/mnt/c` is slower.
-
-For better performance:
-
-    cp -r /mnt/c/Users/YourName/Documents/Rasterisation ~/
-    cd ~/Rasterisation
+    ./pgm "data/plane.obj"　"data/plane.ppm" "plane_render.ppm"
+    ./pgm "data/dino.obj"　"data/dino.ppm" "dino_render.ppm"
 
 ------------------------------------------------------------------------
 
@@ -185,13 +210,6 @@ compatible environment.
 
 ------------------------------------------------------------------------
 
-# Execution Directory
-
-The executable must be run from inside the `projet/` directory\
-so that the `data/` folder is accessible.
-
-------------------------------------------------------------------------
-
 # Educational Purpose
 
 This project demonstrates:
@@ -199,13 +217,3 @@ This project demonstrates:
 -   Manual rendering pipeline reconstruction
 -   CPU-based fragment processing
 -   Mathematical foundations of 3D rendering
-
-------------------------------------------------------------------------
-
-# Summary
-
-1.  Install WSL\
-2.  Install dependencies\
-3.  Clone repository\
-4.  Build with CMake\
-5.  Run executable
