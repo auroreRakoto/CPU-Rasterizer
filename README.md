@@ -71,6 +71,34 @@ The project implements several stages commonly found in a traditional rasterizat
 
 ## Build and run
 
+### Run with Docker (recommended)
+
+Docker provides a reproducible Linux build environment with the compiler, CMake, and OpenMP runtime installed. You only need Docker Engine and the Compose plugin on the host.
+
+From the repository root:
+
+```bash
+docker compose up --build
+```
+
+The container builds the renderer and runs it from `projet/`, where the bundled mesh and texture paths are resolved. The `projet/` directory is mounted into the container, so the generated `projet/mon_image.ppm` remains available on the host.
+
+To run it again without rebuilding:
+
+```bash
+docker compose up
+```
+
+To remove the container:
+
+```bash
+docker compose down
+```
+
+The current renderer uses fixed input paths (`data/dino.obj` and `data/dino.ppm`) and writes `mon_image.ppm` in its working directory.
+
+### Build natively
+
 The project was developed for Linux. On Windows, use **WSL with Ubuntu**.
 
 ### Requirements
