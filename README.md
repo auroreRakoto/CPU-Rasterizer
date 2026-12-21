@@ -72,34 +72,77 @@ The project implements several stages commonly found in a traditional rasterizat
 
 ## Build and run
 
-### Docker (recommended)
+### Docker (recommended for a simpler build)
 
-Docker provides a reproducible Linux build environment with the compiler, CMake, and OpenMP runtime installed. On the host, you need **Git** to clone the repository and **Docker Engine with the Compose plugin** (or Docker Desktop on Windows/macOS). You do not need to install Make, GCC, or CMake on the host.
+The original native build instructions are kept below. As an additional improvement, the project now provides a Docker environment to make building and running the rasterizer easier and more reproducible across Windows, Linux, and macOS.
 
-Clone the repository:
+Docker includes the compiler, CMake, and OpenMP runtime inside the container. You do not need to install GCC, CMake, Make, or OpenMP on your host.
+
+#### Requirements
+
+- **Windows and macOS:** Docker Desktop and Git.
+- **Linux:** Docker Engine, the Docker Compose plugin, and Git.
+
+Make sure Docker Desktop (or the Docker service on Linux) is running before using Compose.
+
+#### 1. Clone the repository
 
 ```bash
 git clone https://github.com/auroreRakoto/CPU-Rasterizer.git
 cd CPU-Rasterizer
 ```
 
-Build the image and open an interactive shell:
+#### 2. Build the image and open the interactive environment
+
+From the repository root, run this command in PowerShell, Command Prompt, Windows Terminal, macOS Terminal, or a Linux terminal:
 
 ```bash
 docker compose run --build --rm cpu-rasterizer
 ```
 
-The shell starts in `/workspace/projet`. The source code and sample assets are included in the image, so no host source-directory bind mount is required. The `renders/` directory is mounted from the repository and is used to retrieve generated images on the host.
+This builds the Docker image and opens an interactive Bash shell inside the container. The shell starts in `/workspace/projet`.
 
-Run the renderer from the interactive container shell:
+#### 3. Run the rasterizer
+
+Inside the container:
 
 ```bash
 ../build/pgm
 ```
 
-The output is written to `renders/mon_image.ppm` in the repository root on the host. Exit the shell with `exit`; the one-off container is automatically removed because of `--rm`.
+The program loads the sample mesh and texture, renders the image, and writes the result to:
 
-To rebuild the image after changing source files, run the Compose command again. Source changes on the host are copied into the image at build time.
+```text
+renders/mon_image.ppm
+```
+
+The `renders/` directory is reserved for generated output. Rendered images are local build artifacts and should not be committed to Git.
+
+Leave the container with:
+
+```bash
+exit
+```
+
+The one-off container is automatically removed when it exits because the command uses `--rm`.
+
+If you change C++ source files, rebuild the image with `docker compose run --build --rm cpu-rasterizer` before running the program again.
+
+#### 4. View the rendered image
+
+The renderer produces a PPM image. Open `renders/mon_image.ppm` with an image viewer that supports PPM, such as GIMP.
+
+You can also open it with the default application associated with PPM files:
+
+- **Windows (PowerShell):** `Start-Process .\renders\mon_image.ppm`
+- **macOS:** `open renders/mon_image.ppm`
+- **Linux:** `xdg-open renders/mon_image.ppm`
+
+If your default image viewer does not support PPM, use GIMP or convert the file to PNG with ImageMagick:
+
+```bash
+magick renders/mon_image.ppm renders/mon_image.png
+```
 
 ### Build natively
 
@@ -164,7 +207,7 @@ make clean
 - The executable currently uses fixed input paths in its entry point; command-line mesh, texture, resolution, and output arguments are not implemented.
 - The sample run writes a fixed `renders/mon_image.ppm` output.
 - The repository contains example meshes and textures, but no automated test suite or benchmark results are documented here.
-- The Docker workflow has not yet been validated on multiple host operating systems.
+- Docker provides a convenient build environment, but bind-mount behavior for generated files should still be checked on each host platform.
 
 ## Context
 
