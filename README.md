@@ -62,46 +62,50 @@ The project implements several stages commonly found in a traditional rasterizat
 | --- | --- |
 | CMakeLists.txt | Root CMake build configuration |
 | projet/Makefile | Alternative Make-based build |
-| projet/data/ | Example OBJ meshes and PPM textures |
+| projet/data/ | Example OBJ meshes and PPM textures bundled into the Docker image |
 | projet/src/discrete/ | Discrete drawing and rasterization algorithms |
 | projet/src/image/ | Image, color, texture, and Z-buffer handling |
 | projet/src/lib/ | Supporting math and mesh utilities |
 | projet/src/render_engine/ | Rendering pipeline and shading implementation |
 | projet/src/local/ | Local executable entry point |
+| renders/ | Generated render output (host-shared when using Docker) |
 
 ## Build and run
 
-### Run with Docker (recommended)
+### Docker (recommended)
 
-Docker provides a reproducible Linux build environment with the compiler, CMake, and OpenMP runtime installed. You only need Docker Engine and the Compose plugin on the host.
+Docker provides a reproducible Linux build environment with the compiler, CMake, and OpenMP runtime installed. On the host, you need **Git** to clone the repository and **Docker Engine with the Compose plugin** (or Docker Desktop on Windows/macOS). You do not need to install Make, GCC, or CMake on the host.
 
-From the repository root:
-
-```bash
-docker compose up --build
-```
-
-The container builds the renderer and runs it from `projet/`, where the bundled mesh and texture paths are resolved. The `projet/` directory is mounted into the container, so the generated `projet/mon_image.ppm` remains available on the host.
-
-To run it again without rebuilding:
+Clone the repository:
 
 ```bash
-docker compose up
+git clone https://github.com/auroreRakoto/CPU-Rasterizer.git
+cd CPU-Rasterizer
 ```
 
-To remove the container:
+Build the image and open an interactive shell:
 
 ```bash
-docker compose down
+docker compose run --build --rm cpu-rasterizer
 ```
 
-The current renderer uses fixed input paths (`data/dino.obj` and `data/dino.ppm`) and writes `mon_image.ppm` in its working directory.
+The shell starts in `/workspace/projet`. The source code and sample assets are included in the image, so no host source-directory bind mount is required. The `renders/` directory is mounted from the repository and is used to retrieve generated images on the host.
+
+Run the renderer from the interactive container shell:
+
+```bash
+../build/pgm
+```
+
+The output is written to `renders/mon_image.ppm` in the repository root on the host. Exit the shell with `exit`; the one-off container is automatically removed because of `--rm`.
+
+To rebuild the image after changing source files, run the Compose command again. Source changes on the host are copied into the image at build time.
 
 ### Build natively
 
 The project was developed for Linux. On Windows, use **WSL with Ubuntu**.
 
-### Requirements
+#### Requirements
 
 On Ubuntu or WSL:
 
@@ -112,14 +116,14 @@ sudo apt install build-essential cmake git
 
 The build configuration also enables OpenMP on Unix-like systems. Make sure your compiler supports it.
 
-### 1. Clone the repository
+#### 1. Clone the repository
 
 ```bash
 git clone https://github.com/auroreRakoto/CPU-Rasterizer.git
 cd CPU-Rasterizer
 ```
 
-### 2. Build with CMake
+#### 2. Build with CMake
 
 From the repository root:
 
@@ -128,16 +132,16 @@ cmake -S . -B build
 cmake --build build
 ```
 
-### 3. Run the renderer
+#### 3. Run the renderer
 
-The current entry point uses fixed example paths relative to the **working directory**. Run it from the `projet/` directory so it can find the bundled mesh and texture:
+Run from the `projet/` directory so the relative mesh and texture paths resolve:
 
 ```bash
 cd projet
 ../build/pgm
 ```
 
-The program currently loads `data/dino.obj` and `data/dino.ppm`, then writes the rendered image to `mon_image.ppm` in the current directory.
+The program loads `data/dino.obj` and `data/dino.ppm`, then writes `../renders/mon_image.ppm`.
 
 ### Alternative: Makefile
 
@@ -157,10 +161,10 @@ make clean
 
 ## Current limitations
 
-- The executable currently uses fixed input paths in its entry point; command-line mesh, texture, and output arguments are not implemented.
-- The sample run writes `mon_image.ppm` rather than selecting an output path from command-line arguments.
+- The executable currently uses fixed input paths in its entry point; command-line mesh, texture, resolution, and output arguments are not implemented.
+- The sample run writes a fixed `renders/mon_image.ppm` output.
 - The repository contains example meshes and textures, but no automated test suite or benchmark results are documented here.
-- The build instructions have been checked against the repository's build files and entry point, but have not been executed as part of this documentation update.
+- The Docker workflow has not yet been validated on multiple host operating systems.
 
 ## Context
 
