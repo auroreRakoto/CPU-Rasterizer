@@ -195,7 +195,6 @@ void draw_point(image& im,image_zbuffer& zbuffer,ivec2 const& p,float const z,co
             im(p)=c;
             zbuffer(p)=z;
         }
-    std::cout<<std::endl;
 }
 
 
@@ -575,8 +574,6 @@ void draw_triangle(image& im,image_zbuffer& zbuffer,
             tcoord=(1-coeff)*param_left_t+coeff*param_right_t;
             color text = t(tcoord.x(),tcoord.y());
             c = text;
-
-            fragment_shader(c,fragPos,n);
 
             //
             z=(1-interpolation[i])*param_left_z+interpolation[i]*param_right_z;
