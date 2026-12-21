@@ -1,0 +1,29 @@
+# Build directories
+build/
+projet/build/
+
+# Compiled executables
+projet/pgm
+projet/*.o
+projet/*.a
+
+# Generated render output
+renders/*
+!renders/.gitkeep
+
+# Generated images
+mon_image.ppm
+mon_image.png
+projet/mon_image.ppm
+projet/mon_image.png
+
+# Debug output
+backtrace_log.txt
+projet/backtrace_log.txt
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+CMakeLists.txt.user

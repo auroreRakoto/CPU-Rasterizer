@@ -50,7 +50,6 @@ void draw_line(image& im,ivec2 const& p0,ivec2 const& p1,color const& c)
     */
     line_discrete line;
     bresenham(p0,p1,line);
-    std::cout<<line<<std::endl;
     for(ivec2 p : line)
         im(p) = c;
 }
