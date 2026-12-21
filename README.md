@@ -1,219 +1,145 @@
-*This project has been created as part of my engineer in computer science degree at CPE Lyon by Aurore Rakotoarivony.*
+# CPU Rasterizer
 
-# Projective Rendering -- Custom CPU Rasterization Pipeline
+> A custom C++ software rasterizer that recreates key stages of a 3D rendering pipeline on the CPU.
 
-## Overview
+This project was developed as part of my Computer Science engineering studies at **CPE Lyon**. It explores the mathematics and algorithms behind 3D graphics by implementing rendering operations directly in C++, rather than relying on a GPU graphics API for the rendering pipeline.
 
-This project implements a custom CPU-based rasterization pipeline in
-C++.\
-Its goal is to reproduce the fundamental stages of the traditional
-OpenGL rendering pipeline entirely on the CPU.
+The program loads a textured 3D mesh, transforms its geometry, rasterizes its triangles, performs depth testing, applies lighting, and writes the resulting image to a PPM file.
 
-The renderer processes 3D meshes and generates a final 2D image (.ppm) containing the shaded and textured result.
-
-The project simulates:
-
--   Geometry transformations
--   Perspective projection
--   Triangle rasterization
--   Depth buffering (Z-buffer)
--   Phong lighting (per-vertex and per-fragment)
--   Texture mapping
-
-By rebuilding these mechanisms manually, the project provides a deeper
-understanding of how modern GPU pipelines transform and render 3D
-geometry into 2D images.
-
-------------------------------------------------------------------------
-
-## Features
-
-### Rasterization
-
--   Bresenham line drawing (all octants)
--   Color interpolation between vertices
--   Triangle scanline filling
--   Attribute interpolation across fragments
-
-### Visibility
-
--   Z-buffer implementation
--   Per-pixel depth testing
-
-### Lighting
-
--   Phong illumination model:
-    -   Ambient
-    -   Diffuse
-    -   Specular
--   Per-vertex shading
--   Optional per-fragment shading
-
-### Transformations
-
--   Model / View / Projection matrices
--   Custom perspective projection
--   Camera system
-
-### Texturing
-
--   UV interpolation
--   Texture sampling
--   Projective space correction
-
-### Mesh Support
-
-Includes example meshes demonstrating: - Lighting - Texturing - Depth
-testing
-
-------------------------------------------------------------------------
-
-# How to use
-
-The exact commands for building and running the executable are detailed below.
-
-## Inputs:
-
-- the path of a 3D mesh file (.obj)
-- the path of a texture image (.ppm)
-- the path of the output image to generate
-
-## Output:
-
-- a rendered image in .ppm format
-
-Example Output:
-
-The point of view depends on the initial orientation and position of the `.obj` file. By modifying or rotating the mesh before rendering, different views of the same object can be generated.
+## Render examples
 
 <table>
   <tr>
     <td align="center">
-      <img width="400" height="250" alt="plane_render" src="https://github.com/user-attachments/assets/03bb12ad-0d09-4ba4-881d-6f54959833eb" />
+      <img width="400" alt="Textured plane rendered by the CPU rasterizer" src="https://github.com/user-attachments/assets/03bb12ad-0d09-4ba4-881d-6f54959833eb" />
       <br />
       <em>Plane rendering</em>
     </td>
-    <td width="30"></td>
     <td align="center">
-      <img width="400" height="250" alt="dino_renderer" src="https://github.com/user-attachments/assets/a731cf7a-6a70-40aa-99c6-7f4743661417" />
+      <img width="400" alt="Textured dinosaur mesh rendered by the CPU rasterizer" src="https://github.com/user-attachments/assets/a731cf7a-6a70-40aa-99c6-7f4743661417" />
       <br />
-      <em>Dino rendering</em>
+      <em>Dinosaur rendering</em>
     </td>
   </tr>
 </table>
 
-------------------------------------------------------------------------
+## Rendering pipeline
 
-# Installation Guide (Windows + WSL Recommended)
+The project implements several stages commonly found in a traditional rasterization pipeline:
 
-This project was designed for Linux environments.
+1. **Geometry transformation** — model, view, and perspective projection matrices transform mesh vertices.
+2. **Vertex processing** — projected positions, normals, and lighting attributes are prepared for rasterization.
+3. **Triangle rasterization** — triangles are converted into pixel fragments using scanline-based filling.
+4. **Attribute interpolation** — vertex attributes, including colors and texture coordinates, are interpolated across triangles.
+5. **Visibility** — a Z-buffer performs per-pixel depth testing.
+6. **Shading and texturing** — Phong illumination and texture sampling contribute to the final pixel colors.
+7. **Image output** — the rendered image is written in PPM format.
 
-On Windows, the recommended approach is to use WSL (Windows Subsystem
-for Linux).
+### Implemented techniques
 
-------------------------------------------------------------------------
+- Bresenham line drawing across all octants.
+- Triangle scanline filling.
+- Color and fragment-attribute interpolation.
+- Z-buffer depth testing.
+- Model, view, and perspective projection matrices.
+- Phong illumination (ambient, diffuse, and specular components).
+- Per-vertex and per-fragment shading paths.
+- UV texture-coordinate interpolation and texture sampling.
+- Projective-space correction for texture mapping.
+- Mesh loading from OBJ files.
 
-## Summary
+## Technology
 
-1.  Install WSL\
-2.  Install dependencies\
-3.  Clone repository\
-4.  Build with CMake\
-5.  Run executable
+- **Language:** C++
+- **Standard:** C++11
+- **Build systems:** CMake and Make
+- **Parallel support:** OpenMP flags are configured in the build files.
+- **Output format:** PPM
 
-------------------------------------------------------------------------
+## Project structure
 
-## 1️⃣ Install WSL
+| Path | Description |
+| --- | --- |
+| CMakeLists.txt | Root CMake build configuration |
+| projet/Makefile | Alternative Make-based build |
+| projet/data/ | Example OBJ meshes and PPM textures |
+| projet/src/discrete/ | Discrete drawing and rasterization algorithms |
+| projet/src/image/ | Image, color, texture, and Z-buffer handling |
+| projet/src/lib/ | Supporting math and mesh utilities |
+| projet/src/render_engine/ | Rendering pipeline and shading implementation |
+| projet/src/local/ | Local executable entry point |
 
-Open PowerShell as Administrator:
+## Build and run
 
-    wsl --install
+The project was developed for Linux. On Windows, use **WSL with Ubuntu**.
 
-Restart your computer.
+### Requirements
 
-After reboot: - Ubuntu installs automatically - Create your Linux
-username and password
+On Ubuntu or WSL:
 
-------------------------------------------------------------------------
+```bash
+sudo apt update
+sudo apt install build-essential cmake git
+```
 
-## 2️⃣ Install Required Packages
+The build configuration also enables OpenMP on Unix-like systems. Make sure your compiler supports it.
 
-Open Ubuntu terminal and run:
+### 1. Clone the repository
 
-    sudo apt update
-    sudo apt upgrade -y
-    sudo apt install build-essential cmake git
+```bash
+git clone https://github.com/auroreRakoto/CPU-Rasterizer.git
+cd CPU-Rasterizer
+```
 
-------------------------------------------------------------------------
+### 2. Build with CMake
 
-## 3️⃣ Clone the Repository
+From the repository root:
 
-Inside your Linux home directory:
+```bash
+cmake -S . -B build
+cmake --build build
+```
 
-    git clone https://github.com/auroreRakoto/Rasterisation.git
-    cd Rasterisation
+### 3. Run the renderer
 
-------------------------------------------------------------------------
+The current entry point uses fixed example paths relative to the **working directory**. Run it from the `projet/` directory so it can find the bundled mesh and texture:
 
-## 4️⃣ Build
+```bash
+cd projet
+../build/pgm
+```
 
-### Recommended: CMake
+The program currently loads `data/dino.obj` and `data/dino.ppm`, then writes the rendered image to `mon_image.ppm` in the current directory.
 
-    mkdir build
-    cd build
-    cmake ..
-    make
+### Alternative: Makefile
 
+From the repository root:
 
-### Alternative: Using the Makefile
+```bash
+cd projet
+make
+./pgm
+```
 
-    cd projet
-    make
-------------------------------------------------------------------------
+To remove the Makefile build output:
 
-## 5️⃣ Run
+```bash
+make clean
+```
 
-### CMake:
+## Current limitations
 
-    ./pgm "../projet/data/plane.obj"　 "../projet/data/plane.ppm"  "plane_render.ppm"
-    ./pgm "../projet/data/dino.obj"<img width="400" height="250" alt="plane_render" src="https://github.com/user-attachments/assets/02d3f22a-4bd1-4e92-8972-e2a2a79648ec" />
-　"../projet/data/dino.ppm"  "dino_render.ppm"
+- The executable currently uses fixed input paths in its entry point; command-line mesh, texture, and output arguments are not implemented.
+- The sample run writes `mon_image.ppm` rather than selecting an output path from command-line arguments.
+- The repository contains example meshes and textures, but no automated test suite or benchmark results are documented here.
+- The build instructions have been checked against the repository's build files and entry point, but have not been executed as part of this documentation update.
 
-### Makefile:
+## Context
 
-    ./pgm "data/plane.obj"　"data/plane.ppm" "plane_render.ppm"
-    ./pgm "data/dino.obj"　"data/dino.ppm" "dino_render.ppm"
+This is an educational rendering project focused on understanding the inner workings of a rasterization pipeline: coordinate transformations, triangle coverage, interpolation, depth, lighting, and texturing.
 
-------------------------------------------------------------------------
+The source tree includes an upstream GPL-3.0 license text file. The repository does not currently expose a root-level LICENSE file, so this README does not claim a repository-wide license.
 
-# Clean Build
+---
 
-If something breaks:
-
-    rm -rf build
-    mkdir build
-    cd build
-    cmake ..
-    make
-
-------------------------------------------------------------------------
-
-# Platform Notes
-
-This project uses Linux-specific libraries:
-
--   execinfo
--   dlfcn
-
-Native Windows compilation is not recommended. WSL provides a fully
-compatible environment.
-
-------------------------------------------------------------------------
-
-# Educational Purpose
-
-This project demonstrates:
-
--   Manual rendering pipeline reconstruction
--   CPU-based fragment processing
--   Mathematical foundations of 3D rendering
+*Developed by Aurore Rakotoarivony as part of the Computer Science engineering curriculum at CPE Lyon.*
