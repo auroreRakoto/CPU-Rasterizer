@@ -7,6 +7,4 @@ services:
     working_dir: /workspace/projet
     volumes:
       - ./renders:/workspace/renders
-    ports:
-      - "8000:8000"
     command: ["sleep", "infinity"]
