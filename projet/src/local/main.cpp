@@ -28,6 +28,15 @@ int main(int argc, char *argv[])
     std::cout << "***********************" << std::endl;
     std::cout << "run " << argv[0] << " with " << argc - 1 << " parameters ... \n" << std::endl;
 
+    std::string mesh_path = "data/dino.obj";
+    std::string texture_path = "data/dino.ppm";
+
+    if (argc > 1)
+        mesh_path = argv[1];
+
+    if (argc > 2)
+        texture_path = argv[2];
+
     try
     {
         int const Nx = 400;
@@ -66,9 +75,10 @@ int main(int argc, char *argv[])
         projection.set_projection_perspective(60 * M_PI / 180.0f, 1.0f, 0.1f, 20.0f);
 
         // Input assets are bundled in the image and resolved from /workspace/projet.
-        mesh m = load_mesh_file("data/dino.obj");
+        mesh m = load_mesh_file(mesh_path);
+
         cpe::texture t;
-        t.load("data/dino.ppm");
+        t.load(texture_path);
 
         m.transform_apply_rotation({0.5, 1, 0}, -M_PI / 4.0f);
         m.transform_apply_translation({0, 0, -1.5f});
