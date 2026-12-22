@@ -68,15 +68,13 @@ The project implements several stages commonly found in a traditional rasterizat
 | projet/src/lib/ | Supporting math and mesh utilities |
 | projet/src/render_engine/ | Rendering pipeline and shading implementation |
 | projet/src/local/ | Local executable entry point |
-| renders/ | Generated render output (host-shared when using Docker) |
+| renders/ | Runtime render output inside the Docker container |
 
 ## Build and run
 
-### Docker (recommended for a simpler build)
+### Docker (recommended for a reproducible interactive environment)
 
-The original native build instructions are kept below. As an additional improvement, the project now provides a Docker environment to make building and running the rasterizer easier and more reproducible across Windows, Linux, and macOS.
-
-Docker includes the compiler, CMake, and OpenMP runtime inside the container. You do not need to install GCC, CMake, Make, or OpenMP on your host.
+Docker provides the compiler, CMake, OpenMP runtime, and terminal image viewer inside the container. No C++ toolchain is required on the host.
 
 #### Requirements
 
@@ -92,56 +90,47 @@ git clone https://github.com/auroreRakoto/CPU-Rasterizer.git
 cd CPU-Rasterizer
 ```
 
-#### 2. Build the image and open the interactive environment
+#### 2. Build and start the interactive environment
 
-From the repository root, run this command in PowerShell, Command Prompt, Windows Terminal, macOS Terminal, or a Linux terminal:
+From the repository root:
 
 ```bash
-docker compose run --build --rm cpu-rasterizer
+docker compose up -d --build
 ```
 
-This builds the Docker image and opens an interactive Bash shell inside the container. The shell starts in `/workspace/projet`.
+This builds the image and starts a persistent container. Source code and generated render files stay inside the container; no host directory is mounted.
 
-#### 3. Run the rasterizer
+#### 3. Enter the container
+
+```bash
+docker compose exec cpu-rasterizer bash
+```
+
+The shell starts in `/workspace/projet`.
+
+#### 4. Run the rasterizer and view the result
 
 Inside the container:
 
 ```bash
 ../build/pgm
+chafa ../renders/mon_image.ppm
 ```
 
-The program loads the sample mesh and texture, renders the image, and writes the result to:
+The first command renders the sample dinosaur mesh and writes `/workspace/renders/mon_image.ppm`. The second displays the image directly in the terminal using Chafa.
 
-```text
-renders/mon_image.ppm
-```
+You can run the executable again or use other commands in the same container. To leave the shell, use `exit`; the container remains running.
 
-The `renders/` directory is reserved for generated output. Rendered images are local build artifacts and should not be committed to Git.
-
-Leave the container with:
+To stop the environment:
 
 ```bash
-exit
+docker compose down
 ```
 
-The one-off container is automatically removed when it exits because the command uses `--rm`.
-
-If you change C++ source files, rebuild the image with `docker compose run --build --rm cpu-rasterizer` before running the program again.
-
-#### 4. View the rendered image
-
-The renderer produces a PPM image. Open `renders/mon_image.ppm` with an image viewer that supports PPM, such as GIMP.
-
-You can also open it with the default application associated with PPM files:
-
-- **Windows (PowerShell):** `Start-Process .\renders\mon_image.ppm`
-- **macOS:** `open renders/mon_image.ppm`
-- **Linux:** `xdg-open renders/mon_image.ppm`
-
-If your default image viewer does not support PPM, use GIMP or convert the file to PNG with ImageMagick:
+If you change C++ source files, rebuild the image and recreate the container:
 
 ```bash
-magick renders/mon_image.ppm renders/mon_image.png
+docker compose up -d --build --force-recreate
 ```
 
 ### Build natively
@@ -207,7 +196,7 @@ make clean
 - The executable currently uses fixed input paths in its entry point; command-line mesh, texture, resolution, and output arguments are not implemented.
 - The sample run writes a fixed `renders/mon_image.ppm` output.
 - The repository contains example meshes and textures, but no automated test suite or benchmark results are documented here.
-- Docker provides a convenient build environment, but bind-mount behavior for generated files should still be checked on each host platform.
+- Chafa displays a terminal approximation of the rendered image; it is not a full-resolution graphical image viewer.
 
 ## Context
 
