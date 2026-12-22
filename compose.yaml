@@ -5,6 +5,4 @@ services:
       dockerfile: Dockerfile
     image: cpu-rasterizer:local
     working_dir: /workspace/projet
-    volumes:
-      - ./renders:/workspace/renders
     command: ["sleep", "infinity"]
