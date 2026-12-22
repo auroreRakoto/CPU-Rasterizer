@@ -119,6 +119,27 @@ chafa ../renders/mon_image.ppm
 
 The first command renders the sample dinosaur mesh and writes `/workspace/renders/mon_image.ppm`. The second displays the image directly in the terminal using Chafa.
 
+The executable also accepts optional paths for the mesh and texture. The arguments are positional: first the OBJ mesh, then the PPM texture.
+
+Use the bundled defaults:
+```bash
+../build/pgm
+chafa ../renders/mon_image.ppm
+```
+
+Choose another mesh and texture:
+```bash
+../build/pgm data/plane.obj data/plane.ppm
+chafa ../renders/mon_image.ppm
+```
+
+You can also mix and match them:
+```bash
+../build/pgm data/dino.obj data/plane.ppm
+```
+
+If omitted, the paths default to `data/dino.obj` and `data/dino.ppm`. The output path remains fixed at `../renders/mon_image.ppm`.
+
 You can run the executable again or use other commands in the same container. To leave the shell, use `exit`; the container remains running.
 
 To stop the environment:
@@ -173,7 +194,7 @@ cd projet
 ../build/pgm
 ```
 
-The program loads `data/dino.obj` and `data/dino.ppm`, then writes `../renders/mon_image.ppm`.
+The program accepts an optional OBJ mesh path followed by an optional PPM texture path. If omitted, it loads `data/dino.obj` and `data/dino.ppm`. The rendered image is written to `../renders/mon_image.ppm`.
 
 ### Alternative: Makefile
 
@@ -193,8 +214,8 @@ make clean
 
 ## Current limitations
 
-- The executable currently uses fixed input paths in its entry point; command-line mesh, texture, resolution, and output arguments are not implemented.
-- The sample run writes a fixed `renders/mon_image.ppm` output.
+- Mesh and texture paths can be supplied as positional command-line arguments; the output path is currently fixed to `renders/mon_image.ppm`.
+- Resolution and output-path command-line arguments are not implemented.
 - The repository contains example meshes and textures, but no automated test suite or benchmark results are documented here.
 - Chafa displays a terminal approximation of the rendered image; it is not a full-resolution graphical image viewer.
 
