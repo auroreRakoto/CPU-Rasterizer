@@ -62,18 +62,82 @@ The project implements several stages commonly found in a traditional rasterizat
 | --- | --- |
 | CMakeLists.txt | Root CMake build configuration |
 | projet/Makefile | Alternative Make-based build |
-| projet/data/ | Example OBJ meshes and PPM textures |
+| projet/data/ | Example OBJ meshes and PPM textures bundled into the Docker image |
 | projet/src/discrete/ | Discrete drawing and rasterization algorithms |
 | projet/src/image/ | Image, color, texture, and Z-buffer handling |
 | projet/src/lib/ | Supporting math and mesh utilities |
 | projet/src/render_engine/ | Rendering pipeline and shading implementation |
 | projet/src/local/ | Local executable entry point |
+| renders/ | Runtime render output inside the Docker container |
 
 ## Build and run
 
+### Docker (recommended for a reproducible interactive environment)
+
+Docker provides the compiler, CMake, OpenMP runtime, and terminal image viewer inside the container. No C++ toolchain is required on the host.
+
+#### Requirements
+
+- **Windows and macOS:** Docker Desktop and Git.
+- **Linux:** Docker Engine, the Docker Compose plugin, and Git.
+
+Make sure Docker Desktop (or the Docker service on Linux) is running before using Compose.
+
+#### 1. Clone the repository
+
+```bash
+git clone https://github.com/auroreRakoto/CPU-Rasterizer.git
+cd CPU-Rasterizer
+```
+
+#### 2. Build and start the interactive environment
+
+From the repository root:
+
+```bash
+docker compose up -d --build
+```
+
+This builds the image and starts a persistent container. Source code and generated render files stay inside the container; no host directory is mounted.
+
+#### 3. Enter the container
+
+```bash
+docker compose exec cpu-rasterizer bash
+```
+
+The shell starts in `/workspace/projet`.
+
+#### 4. Run the rasterizer and view the result
+
+Inside the container:
+
+```bash
+../build/pgm
+chafa ../renders/mon_image.ppm
+```
+
+The first command renders the sample dinosaur mesh and writes `/workspace/renders/mon_image.ppm`. The second displays the image directly in the terminal using Chafa.
+
+You can run the executable again or use other commands in the same container. To leave the shell, use `exit`; the container remains running.
+
+To stop the environment:
+
+```bash
+docker compose down
+```
+
+If you change C++ source files, rebuild the image and recreate the container:
+
+```bash
+docker compose up -d --build --force-recreate
+```
+
+### Build natively
+
 The project was developed for Linux. On Windows, use **WSL with Ubuntu**.
 
-### Requirements
+#### Requirements
 
 On Ubuntu or WSL:
 
@@ -84,14 +148,14 @@ sudo apt install build-essential cmake git
 
 The build configuration also enables OpenMP on Unix-like systems. Make sure your compiler supports it.
 
-### 1. Clone the repository
+#### 1. Clone the repository
 
 ```bash
 git clone https://github.com/auroreRakoto/CPU-Rasterizer.git
 cd CPU-Rasterizer
 ```
 
-### 2. Build with CMake
+#### 2. Build with CMake
 
 From the repository root:
 
@@ -100,16 +164,16 @@ cmake -S . -B build
 cmake --build build
 ```
 
-### 3. Run the renderer
+#### 3. Run the renderer
 
-The current entry point uses fixed example paths relative to the **working directory**. Run it from the `projet/` directory so it can find the bundled mesh and texture:
+Run from the `projet/` directory so the relative mesh and texture paths resolve:
 
 ```bash
 cd projet
 ../build/pgm
 ```
 
-The program currently loads `data/dino.obj` and `data/dino.ppm`, then writes the rendered image to `mon_image.ppm` in the current directory.
+The program loads `data/dino.obj` and `data/dino.ppm`, then writes `../renders/mon_image.ppm`.
 
 ### Alternative: Makefile
 
@@ -129,10 +193,10 @@ make clean
 
 ## Current limitations
 
-- The executable currently uses fixed input paths in its entry point; command-line mesh, texture, and output arguments are not implemented.
-- The sample run writes `mon_image.ppm` rather than selecting an output path from command-line arguments.
+- The executable currently uses fixed input paths in its entry point; command-line mesh, texture, resolution, and output arguments are not implemented.
+- The sample run writes a fixed `renders/mon_image.ppm` output.
 - The repository contains example meshes and textures, but no automated test suite or benchmark results are documented here.
-- The build instructions have been checked against the repository's build files and entry point, but have not been executed as part of this documentation update.
+- Chafa displays a terminal approximation of the rendered image; it is not a full-resolution graphical image viewer.
 
 ## Context
 

@@ -1,0 +1,8 @@
+services:
+  cpu-rasterizer:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: cpu-rasterizer:local
+    working_dir: /workspace/projet
+    command: ["sleep", "infinity"]
