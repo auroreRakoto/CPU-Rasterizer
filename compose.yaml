@@ -6,9 +6,5 @@ services:
     image: cpu-rasterizer:local
     working_dir: /workspace/projet
     volumes:
-    - type: bind
-      source: D:\Projects\42\CPU-Rasterizer\renders
-      target: /workspace/renders
-    stdin_open: true
-    tty: true
-    entrypoint: ["/bin/bash"]
+      - ./renders:/workspace/renders
+    command: ["sleep", "infinity"]
