@@ -7,6 +7,8 @@ RUN apt-get update \
         build-essential \
         cmake \
         libgomp1 \
+        python3 \
+        python3-pil \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /workspace
